@@ -27,11 +27,14 @@ examples/
 <sdk-prefix>/
 ├── include/star_dex/star_dex.h
 ├── lib/libstar_dex.so、libstar_dex.a、cmake/star_dex/
-└── share/star_dex/<product>.yaml    # 产品配置（yaml 文件，运行时需显式指定路径）
+└── share/star_dex/star_dex_l.yaml、star_dex_p.yaml    # 产品配置（yaml 文件，运行时需显式指定路径）
 ```
 
 SDK 发布包解压后的目录（统一发布包如 `star_dex-<版本>-Linux-arm64/`，开发/测试预设包如
 `star_dex_l-<版本>-Linux-arm64/`）即可直接作为安装前缀使用。
+
+`libstar_dex.so` 不硬链接 `libethercat`：使用 `star_dex_l` 时无需安装 IgH；使用 `star_dex_p`
+时，初始化会在运行期按需加载 `libethercat.so.1` / `libethercat.so`，缺失时返回明确错误。
 
 | 产品 | 传输 | 默认配置 | 位置单位 |
 |---|---|---|---|
@@ -50,7 +53,8 @@ ctest --test-dir build --output-on-failure
 - `-DCMAKE_PREFIX_PATH` 必须指向上述 SDK 安装前缀目录，不是构建目录。
   `-B` 是本次示例的构建目录，不要把它指向 SDK 目录。
 - `ctest` 无需硬件：包含每个程序的 `--help` 测试，以及错误配置失败路径测试
-  （`--star_dex_conf /nonexistent/star_dex_l.yaml` 应返回非 0）。
+  （`--star_dex_conf /nonexistent/star_dex_l.yaml` 应返回非 0）；另覆盖 `sdex_init(argc, argv)`
+  的 `--star_dex_conf` 等号/空格/缺失值/空值、目录路径与未设置配置等场景。
 - 产物位于 `build/`：`star_dex_auto_detect`、`star_dex_hand_demo`、`star_dex_hand_monitor`。
 - 统一发布包（`star_dex-...`）同时包含 `star_dex_l` / `star_dex_p` 两种配置，运行期由 yaml 的
   `product:` 字段选择产品，`-DCMAKE_PREFIX_PATH` 始终指向同一个解压目录即可；不需要按产品切换
@@ -100,6 +104,8 @@ cd build
 - `--rs485-quick`：quick 模式（115200/460800/5M × 63/64）。
 - `--rs485-probe`：用探测结果打开 RS485 并读取寄存器 1000/1006/1082。
 - `--no-motion`：跳过末尾的关节动作冒烟。
+
+> `--rs485-detect` 探测在 `sdex_init` 之前独立执行，不依赖配置文件。
 
 ### 3.2 star_dex_hand_demo — 综合控制（1~8 单场景，0 全部）
 
@@ -192,7 +198,7 @@ RS485），可忽略。如需彻底消除可复制一份 yaml 将 `CANFD.*.slave
 
 | 能力 | star_dex 示例做法 |
 |---|---|
-| 初始化与设备选择 | `sdex_init_no_para()` + `hand_side_t left/right`；传输/从站来自 yaml 或 `--star_dex_conf` |
+| 初始化与设备选择 | `sdex_init_no_para()` + `hand_side_t left/right`；产品与传输/从站由 yaml 的 `product:` 与配置决定，`--star_dex_conf` / `SDEX_CONFIG_PATH` 仅指定 yaml 文件路径 |
 | 设备信息 | `sdex_id / sdex_dof / sdex_vendor / sdex_software_version / sdex_hardware_version / sdex_barcode / sdex_get_version_info / sdex_get_vendor_info` |
 | 关节位置控制 | `sdex_set_joint_state`（示例层归一化 0~1000 位置：`star_dex_l` 原样 0~1000，`star_dex_p` 换算为角度） |
 | 定时 / 速度插值 | 示例层 `star_dex_interpolate.h` 线性插值，按周期下发 `sdex_set_joint_state` |

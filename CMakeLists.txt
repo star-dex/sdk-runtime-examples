@@ -43,3 +43,9 @@ add_test(NAME example_sdex_init_cli_empty
          COMMAND star_dex_example_cli_init --star_dex_conf=)
 add_test(NAME example_sdex_init_cli_host_config
          COMMAND star_dex_example_cli_init --config /nonexistent/star_dex_l.yaml)
+add_test(NAME example_sdex_init_cli_dir
+         COMMAND star_dex_example_cli_init --star_dex_conf ${CMAKE_CURRENT_SOURCE_DIR})
+add_test(NAME example_sdex_init_cli_unset_env
+         COMMAND star_dex_example_cli_init)
+set_tests_properties(example_sdex_init_cli_unset_env
+                     PROPERTIES ENVIRONMENT "SDEX_CONFIG_PATH=")
