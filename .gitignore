@@ -1,0 +1,38 @@
+# 构建目录（推荐在源码目录之外构建）
+build/
+build-*/
+cmake-build-*/
+out/
+Testing/
+
+# CMake 在源码目录内构建时生成的中间文件
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+CTestTestfile.cmake
+Makefile
+build.ninja
+.ninja_deps
+.ninja_log
+compile_commands.json
+
+# 编译产物
+*.o
+*.obj
+*.a
+*.so
+*.so.*
+*.exe
+*.out
+/star_dex_auto_detect
+/star_dex_hand_demo
+/star_dex_hand_monitor
+
+# 运行日志（如 star_dex_l.log.txt）
+*.log
+*.log.txt
+
+# 编辑器 / IDE
+.vscode/
+.idea/
+.cache/
